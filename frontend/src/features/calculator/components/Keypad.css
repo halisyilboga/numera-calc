@@ -1,0 +1,191 @@
+.calculator-keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  gap: 12px;
+  background: #e5e7eb;
+  padding: 16px;
+}
+
+.key {
+  border: none;
+  font-size: 1.5rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: #ffffff;
+  transition: all 0.15s ease;
+  outline: none;
+}
+
+.key:hover:not(:disabled) {
+  background: #f3f4f6;
+  transform: scale(1.02);
+}
+
+.key:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Number keys */
+.key-number {
+  background: #ffffff;
+  color: #1f2937;
+}
+
+.key-number:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+/* Operator keys */
+.key-operator {
+  background: #3b82f6;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.key-operator:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+/* Active operator (currently selected) */
+.key-operator-active {
+  background: #f59e0b !important;
+  color: #1f2937 !important;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.2);
+}
+
+.key-operator-active:hover:not(:disabled) {
+  background: #d97706 !important;
+}
+
+/* Scientific keys - same blue as operators */
+.key-scientific {
+  background: #3b82f6;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.key-scientific:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+.key-scientific.key-pressed {
+  background: #1d4ed8 !important;
+}
+
+/* Function keys (Clear) */
+.key-clear {
+  grid-column: span 2;
+  background: #ef4444;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.key-clear:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.key-function {
+  background: #e5e7eb;
+  color: #374151;
+  font-weight: 600;
+}
+
+.key-function:hover:not(:disabled) {
+  background: #d1d5db;
+}
+
+/* Equals key */
+.key-equals {
+  background: #10b981;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 2rem;
+  grid-column: 4;
+  grid-row: 5 / 7; /* Spans rows 5-6 (last two rows) */
+}
+
+.key-equals:hover:not(:disabled) {
+  background: #059669;
+}
+
+/* T044: Delete/Backspace key - orange accent */
+.key-delete {
+  background: #f97316;
+}
+
+.key-delete:hover:not(:disabled) {
+  background: #ea580c;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .key {
+    padding: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .key-equals {
+    font-size: 1.5rem;
+  }
+}
+
+/* Modern glassmorphism effect on hover */
+.key::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.key:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+/* Add ripple effect */
+.key {
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* T047: Keyboard visual feedback active state */
+.key-pressed {
+  background: #f3f4f6 !important;
+  transform: scale(0.95);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Specific overrides for colored keys to maintain color but show press effect */
+.key-function.key-pressed {
+  background: #b91c1c !important; /* Darker red */
+}
+
+.key-operator.key-pressed {
+  background: #1d4ed8 !important; /* Darker blue */
+}
+
+.key-equals.key-pressed {
+  background: #047857 !important; /* Darker green */
+}
+
+.key-delete.key-pressed {
+  background: #c2410c !important; /* Darker orange */
+}

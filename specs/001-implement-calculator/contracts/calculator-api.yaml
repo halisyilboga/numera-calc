@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: Fintech Calculator API
+  version: 1.0.0
+  description: High-precision arithmetic calculator API.
+paths:
+  /calculate:
+    post:
+      summary: Perform an arithmetic calculation
+      operationId: calculate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculationRequest'
+      responses:
+        '200':
+          description: Successful calculation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculationResult'
+        '400':
+          description: Invalid input or mathematical error (e.g., division by zero)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CalculationRequest:
+      type: object
+      required:
+        - a
+        - b
+        - op
+      properties:
+        a:
+          type: string
+          description: First operand as a decimal string
+          example: "0.1"
+        b:
+          type: string
+          description: Second operand as a decimal string
+          example: "0.2"
+        op:
+          type: string
+          description: Arithmetic operator
+          enum: ["+", "-", "*", "/"]
+          example: "+"
+    
+    CalculationResult:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          type: string
+          description: Precise decimal result
+          example: "0.3"
+
+    ErrorResponse:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+          example: "about:blank"
+        title:
+          type: string
+          example: "Bad Request"
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+          example: "Division by zero is not allowed."
+        instance:
+          type: string
+          format: uri

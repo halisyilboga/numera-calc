@@ -1,0 +1,67 @@
+.calculator-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 0;
+}
+
+
+.calculator {
+  width: 100%;
+  max-width: 380px;
+  background: #ffffff;
+  border-radius: 0;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  animation: fadeIn 0.3s ease-in-out;
+  margin: 0.3rem 0 0 0;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive design */
+/* Responsive design */
+@media (max-width: 768px) {
+  .calculator-container {
+    padding: 0;
+    align-items: flex-end; /* Align to bottom on mobile like a native app panel */
+  }
+
+  .calculator {
+    max-width: 100%;
+    margin: 0;
+    border-radius: 20px 20px 0 0; /* Rounded top corners only */
+    box-shadow: none;
+    height: 90vh; /* Takes most of the screen */
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* T060: Branding */
+.calculator-branding {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 3px 12px 3px 12px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.calculator-logo {
+  height: 68px;
+  width: auto;
+  max-width: 80%;
+  object-fit: contain;
+}
+
