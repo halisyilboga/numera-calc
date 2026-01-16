@@ -143,18 +143,16 @@ export function Keypad({
         onClick={onEqualsClick}
         disabled={disabled}
         title="Equals (Enter)"
-      >
-        =
-      </button>
+      >=</button>
 
       {/* Row 5: +/-, 0, Decimal */}
       <button
         className={`key key-number ${isActive('+/-')}`}
         onClick={onNegateClick}
         disabled={disabled}
-        title="Toggle Sign (+/-)"
+        title="Toggle Sign (±)"
       >
-        +/−
+        ±
       </button>
       <button
         className={`key key-number ${isActive('0')}`}

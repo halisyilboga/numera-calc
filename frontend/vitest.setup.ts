@@ -17,6 +17,6 @@ global.localStorage = {
   clear: () => {
     // no-op
   },
-  key: (index: number) => null,
+  key: () => null,
   length: 0,
 };

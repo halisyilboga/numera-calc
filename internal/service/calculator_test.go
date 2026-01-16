@@ -132,6 +132,30 @@ func TestCalculatorService_BasicOperations(t *testing.T) {
 			wantResult: "",
 			wantError:  service.ErrDivisionByZero,
 		},
+		{
+			name:       "percent: 50% = 0.5",
+			operandA:   "50",
+			operandB:   "100",
+			operator:   domain.OperatorPercent,
+			wantResult: "0.5",
+			wantError:  nil,
+		},
+		{
+			name:       "percent: invalid operand",
+			operandA:   "not-a-number",
+			operandB:   "0",
+			operator:   domain.OperatorPercent,
+			wantResult: "",
+			wantError:  service.ErrInvalidOperand,
+		},
+		{
+			name:       "sqrt: invalid operand",
+			operandA:   "not-a-number",
+			operandB:   "0",
+			operator:   domain.OperatorSqrt,
+			wantResult: "",
+			wantError:  service.ErrInvalidOperand,
+		},
 	}
 
 	for _, tt := range tests {

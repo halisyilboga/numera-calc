@@ -140,6 +140,19 @@
 - [x] T060 [OPT-1] Implement Scientific Functions (1/x, Sqrt) - Requires Backend & Keypad expansion.
 - [x] T061 [OPT-2] Implement Interactive History (Click log item to load into calculator).
 
+## Phase 10: E2E Testing
+**Goal**: Verify full user flows in a real browser using Playwright.
+**Independent Test**: Run `npx playwright test` and verify green status.
+
+
+- [x] T062 Install and configure Playwright for E2E testing in `frontend/`
+- [x] T063 Write E2E test: Basic Arithmetic Operations (UI -> API -> UI)
+- [x] T064 Write E2E test: Keyboard Navigation & Shortcuts
+- [x] T065 Write E2E test: History Persistence & Reload
+- [x] T066 Write E2E test: Error Handling & Visual Feedback
+
+
+
 
 ## Dependencies
 

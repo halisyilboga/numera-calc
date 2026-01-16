@@ -11,6 +11,7 @@ import (
 
 	"github.com/halisyilboga/numera-calc/internal/domain"
 	"github.com/halisyilboga/numera-calc/internal/handler"
+	"github.com/halisyilboga/numera-calc/internal/service"
 	"github.com/halisyilboga/numera-calc/pkg/api"
 )
 
@@ -215,5 +216,117 @@ func TestCalculatorHandler_HandleCalculate_HighPrecisionOperands(t *testing.T) {
 	}
 	if result.OperandB != expectedResult.OperandB {
 		t.Errorf("OperandB precision lost: got %v, want %v", result.OperandB, expectedResult.OperandB)
+	}
+}
+
+func TestCalculatorHandler_HandleCalculate_DivisionByZeroWithServiceError(t *testing.T) {
+	// Use the actual service error to test the division by zero branch
+	mock := &mockCalculator{
+		err: service.ErrDivisionByZero,
+	}
+	h := handler.NewCalculatorHandler(mock)
+
+	reqBody := `{"operandA":"10","operandB":"0","operator":"DIVIDE"}`
+	req := httptest.NewRequest(http.MethodPost, "/calculate", bytes.NewBufferString(reqBody))
+	req.Header.Set("Content-Type", "application/json")
+
+	rr := httptest.NewRecorder()
+	h.HandleCalculate(rr, req)
+
+	if rr.Code != http.StatusUnprocessableEntity {
+		t.Errorf("HandleCalculate() status = %d, want %d", rr.Code, http.StatusUnprocessableEntity)
+	}
+
+	var errResp api.ErrorResponse
+	if err := json.NewDecoder(rr.Body).Decode(&errResp); err != nil {
+		t.Fatalf("Failed to decode error response: %v", err)
+	}
+
+	if errResp.Title != "Division by Zero" {
+		t.Errorf("ErrorResponse title = %v, want 'Division by Zero'", errResp.Title)
+	}
+}
+
+func TestCalculatorHandler_HandleCalculate_InvalidOperand(t *testing.T) {
+	// Use the actual service error to test the invalid operand branch
+	mock := &mockCalculator{
+		err: service.ErrInvalidOperand,
+	}
+	h := handler.NewCalculatorHandler(mock)
+
+	reqBody := `{"operandA":"not-a-number","operandB":"10","operator":"ADD"}`
+	req := httptest.NewRequest(http.MethodPost, "/calculate", bytes.NewBufferString(reqBody))
+	req.Header.Set("Content-Type", "application/json")
+
+	rr := httptest.NewRecorder()
+	h.HandleCalculate(rr, req)
+
+	if rr.Code != http.StatusUnprocessableEntity {
+		t.Errorf("HandleCalculate() status = %d, want %d", rr.Code, http.StatusUnprocessableEntity)
+	}
+
+	var errResp api.ErrorResponse
+	if err := json.NewDecoder(rr.Body).Decode(&errResp); err != nil {
+		t.Fatalf("Failed to decode error response: %v", err)
+	}
+
+	if errResp.Title != "Invalid Operand" {
+		t.Errorf("ErrorResponse title = %v, want 'Invalid Operand'", errResp.Title)
+	}
+}
+
+func TestCalculatorHandler_HandleCalculate_UnsupportedOperation(t *testing.T) {
+	// Use the actual service error to test the unsupported operation branch
+	mock := &mockCalculator{
+		err: service.ErrUnsupportedOperation,
+	}
+	h := handler.NewCalculatorHandler(mock)
+
+	reqBody := `{"operandA":"10","operandB":"2","operator":"MODULO"}`
+	req := httptest.NewRequest(http.MethodPost, "/calculate", bytes.NewBufferString(reqBody))
+	req.Header.Set("Content-Type", "application/json")
+
+	rr := httptest.NewRecorder()
+	h.HandleCalculate(rr, req)
+
+	if rr.Code != http.StatusBadRequest {
+		t.Errorf("HandleCalculate() status = %d, want %d", rr.Code, http.StatusBadRequest)
+	}
+
+	var errResp api.ErrorResponse
+	if err := json.NewDecoder(rr.Body).Decode(&errResp); err != nil {
+		t.Fatalf("Failed to decode error response: %v", err)
+	}
+
+	if errResp.Title != "Unsupported Operation" {
+		t.Errorf("ErrorResponse title = %v, want 'Unsupported Operation'", errResp.Title)
+	}
+}
+
+func TestCalculatorHandler_HandleCalculate_UnexpectedError(t *testing.T) {
+	// Test the default case with an unexpected error
+	mock := &mockCalculator{
+		err: errors.New("some unexpected database error"),
+	}
+	h := handler.NewCalculatorHandler(mock)
+
+	reqBody := `{"operandA":"10","operandB":"2","operator":"ADD"}`
+	req := httptest.NewRequest(http.MethodPost, "/calculate", bytes.NewBufferString(reqBody))
+	req.Header.Set("Content-Type", "application/json")
+
+	rr := httptest.NewRecorder()
+	h.HandleCalculate(rr, req)
+
+	if rr.Code != http.StatusInternalServerError {
+		t.Errorf("HandleCalculate() status = %d, want %d", rr.Code, http.StatusInternalServerError)
+	}
+
+	var errResp api.ErrorResponse
+	if err := json.NewDecoder(rr.Body).Decode(&errResp); err != nil {
+		t.Fatalf("Failed to decode error response: %v", err)
+	}
+
+	if errResp.Title != "Internal Server Error" {
+		t.Errorf("ErrorResponse title = %v, want 'Internal Server Error'", errResp.Title)
 	}
 }

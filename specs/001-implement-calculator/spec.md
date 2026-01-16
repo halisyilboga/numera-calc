@@ -108,7 +108,7 @@ As a user, I want to see a scrollable list of my previous calculations so that I
 - **FR-021**: System SHOULD support Scientific Operations: Reciprocal (`1/x`) and Square Root (`sqrt`) (Future Phase).
 - **FR-022**: Frontend SHOULD allow users to click on History items to load them back into the active calculator state.
 - **FR-023**: Frontend SHOULD provide a Theme Switcher to toggle between Light and Dark modes.
-- **FR-024**: Frontend SHOULD provide subtle sound effects for user interactions (tactile feedback).
+- **FR-025**: System MUST include End-to-End (E2E) tests using Playwright (recommended) or Cypress to verify critical user flows in a real browser environment.
 
 ### Non-Functional Requirements
 - **NFR-001**: The calculator display MUST handle overflowing content gracefully (scrolling) without showing visible scrollbars to maintain aesthetic integrity.
@@ -161,6 +161,7 @@ As a user, I want to see a scrollable list of my previous calculations so that I
 - **SC-003**: Docker runtime image size is under 50MB (Targeting <20MB per plan).
 - **SC-004**: System handles 1/3 calculation without timeout or crash, returning truncated result.
 - **SC-005**: All API error responses adhere to RFC 7807 structure.
+- **SC-006**: E2E tests pass in headless browser environment verifying full user flows (Calculation -> History -> Persistence).
 
 ## Enhancements Done *(optional)*
 

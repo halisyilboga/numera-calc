@@ -151,7 +151,6 @@ export function Calculator() {
           expression={expression}
           error={error} 
           isLoading={isLoading} 
-          activeOperator={currentOperator} 
         />
         <Keypad
           onNumberClick={inputNumber}

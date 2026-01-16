@@ -363,7 +363,7 @@ describe('calculatorReducer', () => {
   });
 
   describe('INVERT', () => {
-    it('updates display with backend payload', () => {
+    it('updates display with backend payload in INPUT_A state', () => {
       const currentState = {
         ...initialCalculatorState,
         currentState: CalculatorState.INPUT_A,
@@ -378,6 +378,124 @@ describe('calculatorReducer', () => {
 
       expect(state.display).toBe('0.25');
       expect(state.operandA).toBe('0.25');
+    });
+
+    it('updates display and expression with backend payload in INPUT_B state', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.INPUT_B,
+        display: '4',
+        operandA: '10',
+        operandB: '4',
+        operator: Operator.ADD,
+        expression: '10 + 4',
+      };
+
+      const state = calculatorReducer(currentState, {
+        type: 'INVERT',
+        payload: '0.25',
+      });
+
+      expect(state.display).toBe('0.25');
+      expect(state.operandB).toBe('0.25');
+      expect(state.expression).toBe('10 + 0.25');
+    });
+  });
+
+  describe('SQRT in INPUT_B state', () => {
+    it('updates display and expression in INPUT_B state', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.INPUT_B,
+        display: '9',
+        operandA: '10',
+        operandB: '9',
+        operator: Operator.ADD,
+        expression: '10 + 9',
+      };
+
+      const state = calculatorReducer(currentState, {
+        type: 'SQRT',
+        payload: '3',
+      });
+
+      expect(state.display).toBe('3');
+      expect(state.operandB).toBe('3');
+      expect(state.expression).toBe('10 + 3');
+    });
+  });
+
+  describe('NEGATE', () => {
+    it('toggles sign of positive number in INPUT_A state', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.INPUT_A,
+        display: '42',
+        operandA: '42',
+      };
+
+      const state = calculatorReducer(currentState, { type: 'NEGATE' });
+
+      expect(state.display).toBe('-42');
+      expect(state.operandA).toBe('-42');
+    });
+
+    it('toggles sign of negative number in INPUT_A state', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.INPUT_A,
+        display: '-42',
+        operandA: '-42',
+      };
+
+      const state = calculatorReducer(currentState, { type: 'NEGATE' });
+
+      expect(state.display).toBe('42');
+      expect(state.operandA).toBe('42');
+    });
+
+    it('toggles sign in INPUT_B state', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.INPUT_B,
+        display: '5',
+        operandA: '10',
+        operandB: '5',
+        operator: Operator.ADD,
+      };
+
+      const state = calculatorReducer(currentState, { type: 'NEGATE' });
+
+      expect(state.display).toBe('-5');
+      expect(state.operandB).toBe('-5');
+    });
+
+    it('does not negate zero', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.INPUT_A,
+        display: '0',
+        operandA: '0',
+      };
+
+      const state = calculatorReducer(currentState, { type: 'NEGATE' });
+
+      expect(state.display).toBe('0');
+    });
+
+    it('works from RESULT state', () => {
+      const currentState = {
+        ...initialCalculatorState,
+        currentState: CalculatorState.RESULT,
+        display: '15',
+        operandA: '15',
+      };
+
+      const state = calculatorReducer(currentState, { type: 'NEGATE' });
+
+      expect(state.currentState).toBe(CalculatorState.INPUT_A);
+      expect(state.display).toBe('-15');
+      expect(state.operandA).toBe('-15');
     });
   });
 });

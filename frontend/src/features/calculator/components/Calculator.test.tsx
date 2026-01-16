@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeEach, beforeAll, afterEach, afterAll, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -34,7 +34,17 @@ const server = setupServer(
 );
 
 beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
+
+// Suppress console.error during tests
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  server.resetHandlers();
+  vi.restoreAllMocks();
+});
+
 afterAll(() => server.close());
 
 describe('Calculator Component', () => {
@@ -326,7 +336,7 @@ describe('Calculator Component', () => {
       render(<Calculator />);
 
       await user.click(screen.getByRole('button', { name: '5' }));
-      await user.click(screen.getByRole('button', { name: '+/−' }));
+      await user.click(screen.getByRole('button', { name: '±' }));
 
       expect(screen.getByText('-5')).toBeInTheDocument();
     });

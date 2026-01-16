@@ -1,4 +1,3 @@
-import { Operator } from '../types';
 import './Display.css';
 
 interface DisplayProps {

@@ -37,7 +37,7 @@ A fintech-grade calculator with **arbitrary-precision decimal arithmetic**, buil
 | 📝 **Expression Display** | Secondary display shows current operation (e.g., `100 + 50`) |
 | ⌨️ **Full Keyboard Support** | All operations via keyboard including `Ctrl+C/V` for copy/paste ,Restore from history|
 | 🔢 **Thousands Separators** | Numbers formatted with commas for readability |
-| 🧪 **Property-Based Testing** | 500+ tests verify mathematical properties |
+| 🧪 **High Test Coverage** | 95% Backend / ~83% Frontend coverage including property-based tests |
 | 🔒 **RFC 7807 Error Handling** | Standardized error responses |
 | 📊 **Audit Trail** | Full request logging with correlation IDs |
 | 🚀 **Sub-millisecond Performance** | Average 200µs request latency |
@@ -178,6 +178,8 @@ cd frontend && npm run dev
 # Run both backend and frontend tests
 make test
 ```
+
+The project maintains a high standard of code quality with **~95% backend coverage** and **~83% frontend coverage**.
 
 ### Backend Tests (Go)
 
