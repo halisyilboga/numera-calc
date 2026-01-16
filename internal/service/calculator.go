@@ -112,6 +112,9 @@ func (s *CalculatorService) Calculate(ctx context.Context, req domain.Calculatio
 		one := decimal.NewFromInt(1)
 		result = one.DivRound(a, s.maxPrecision)
 
+	case domain.OperatorPower:
+		result = a.Pow(b)
+
 	default:
 		return nil, fmt.Errorf("%w: %s", ErrUnsupportedOperation, req.Operator)
 	}

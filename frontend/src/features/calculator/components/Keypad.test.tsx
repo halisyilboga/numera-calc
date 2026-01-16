@@ -129,6 +129,12 @@ describe('Keypad Component', () => {
     expect(defaultProps.onInvertClick).toHaveBeenCalled();
   });
 
+  it('calls onOperatorClick with POWER when power button is clicked', () => {
+    render(<Keypad {...defaultProps} />);
+    fireEvent.click(screen.getByTitle('Power (^)'));
+    expect(defaultProps.onOperatorClick).toHaveBeenCalledWith('POWER'); 
+  });
+
   it('disables all buttons when disabled prop is true', () => {
     render(<Keypad {...defaultProps} disabled={true} />);
     

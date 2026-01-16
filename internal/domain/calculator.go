@@ -15,6 +15,7 @@ const (
 	OperatorPercent  Operator = "PERCENT"
 	OperatorSqrt     Operator = "SQRT"
 	OperatorInvert   Operator = "INVERT"
+	OperatorPower    Operator = "POWER"
 )
 
 // CalculationRequest represents a request to perform a single arithmetic operation.

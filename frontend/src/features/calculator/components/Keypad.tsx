@@ -80,7 +80,7 @@ export function Keypad({
         ⌫
       </button>
 
-      {/* Row 1: Clear (spans 2), Divide, Multiply */}
+      {/* Row 1: Clear, Power, Divide, Multiply */}
       <button
         className={`key key-clear ${isActive('C')}`}
         onClick={onClearClick}
@@ -88,6 +88,15 @@ export function Keypad({
         title="Clear (Esc)"
       >
         C
+      </button>
+
+      <button
+        className={`key key-operator ${activeOperator === Operator.POWER ? 'key-operator-active' : ''} ${isActive('^')}`}
+        onClick={() => onOperatorClick(Operator.POWER)}
+        disabled={disabled}
+        title="Power (^)"
+      >
+        ^
       </button>
      
       <button

@@ -81,11 +81,11 @@ test.describe('Calculator E2E Tests', () => {
       await page.getByRole('button', { name: '6', exact: true }).click();
       await page.getByTitle('Square Root (√)').click();
 
-      // Backend returns precise decimal - accept reasonable approximation
-      const display = page.locator('.display-value');
-      await expect(display).toBeVisible();
-      const text = await display.textContent();
-      expect(parseFloat(text || '0')).toBeCloseTo(4, 1);
+      // Backend returns precise decimal - use polling to wait for calculation
+      await expect.poll(async () => {
+        const text = await page.locator('.display-value').textContent();
+        return parseFloat(text || '0');
+      }).toBeCloseTo(4, 1);
     });
 
     test('performs reciprocal 1/x', async ({ page }) => {
@@ -107,6 +107,15 @@ test.describe('Calculator E2E Tests', () => {
       await page.getByRole('button', { name: '5', exact: true }).click();
       await page.getByRole('button', { name: '±', exact: true }).click();
       await expect(page.locator('.display-value')).toHaveText('-5');
+    });
+
+    test('performs power operation', async ({ page }) => {
+      await page.getByRole('button', { name: '2', exact: true }).click();
+      await page.getByTitle('Power (^)').click();
+      await page.getByRole('button', { name: '3', exact: true }).click();
+      await page.getByRole('button', { name: '=', exact: true }).click();
+
+      await expect(page.locator('.display-value')).toHaveText('8');
     });
   });
 

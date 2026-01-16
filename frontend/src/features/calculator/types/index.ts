@@ -9,6 +9,7 @@ export const Operator = {
   PERCENT: 'PERCENT',
   SQRT: 'SQRT',
   INVERT: 'INVERT',
+  POWER: 'POWER',
 } as const;
 
 export type Operator = typeof Operator[keyof typeof Operator];

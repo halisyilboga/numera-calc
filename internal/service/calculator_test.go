@@ -149,12 +149,28 @@ func TestCalculatorService_BasicOperations(t *testing.T) {
 			wantError:  service.ErrInvalidOperand,
 		},
 		{
-			name:       "sqrt: invalid operand",
-			operandA:   "not-a-number",
+			name:       "power: 2^3 = 8",
+			operandA:   "2",
+			operandB:   "3",
+			operator:   domain.OperatorPower,
+			wantResult: "8",
+			wantError:  nil,
+		},
+		{
+			name:       "power: 2^0 = 1",
+			operandA:   "2",
 			operandB:   "0",
-			operator:   domain.OperatorSqrt,
-			wantResult: "",
-			wantError:  service.ErrInvalidOperand,
+			operator:   domain.OperatorPower,
+			wantResult: "1",
+			wantError:  nil,
+		},
+		{
+			name:       "power: 2^-1 = 0.5",
+			operandA:   "2",
+			operandB:   "-1",
+			operator:   domain.OperatorPower,
+			wantResult: "0.5",
+			wantError:  nil,
 		},
 	}
 

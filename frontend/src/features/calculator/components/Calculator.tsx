@@ -126,6 +126,10 @@ export function Calculator() {
       else if (e.key === 'Enter' || e.key === '=') {
         calculate();
       }
+      // Power
+      else if (e.key === '^') {
+        inputOperator(Operator.POWER);
+      }
       // Clear
       else if (e.key === 'Escape' || e.key.toLowerCase() === 'c') {
         clear();

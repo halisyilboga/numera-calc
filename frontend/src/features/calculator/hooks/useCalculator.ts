@@ -32,6 +32,7 @@ export interface UseCalculatorReturn {
   negate: () => void;
   sqrt: () => void;
   invert: () => void;
+  power: () => void;
   
   // History actions
   loadHistoryEntry: (entry: HistoryEntry) => void;
@@ -240,6 +241,10 @@ export function useCalculator(): UseCalculatorReturn {
     }
   }, [state.display]);
 
+  const power = useCallback(() => {
+    inputOperator(Operator.POWER);
+  }, [inputOperator]);
+
   const negate = useCallback(() => {
     dispatch({ type: 'NEGATE' });
   }, []);
@@ -263,6 +268,7 @@ export function useCalculator(): UseCalculatorReturn {
     negate,
     sqrt,
     invert,
+    power,
     loadHistoryEntry,
     clearHistory,
     exportHistory,

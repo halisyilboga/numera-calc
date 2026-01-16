@@ -32,6 +32,7 @@ A fintech-grade calculator with **arbitrary-precision decimal arithmetic**, buil
 | ✨ **Exact Decimal Precision** | No floating-point errors using `shopspring/decimal` |
 | 🔢 **Scientific Functions** | Square Root (√) and Reciprocal (1/x) with backend precision |
 | ➗ **Percent Operator** | Divide by 100 with full backend support |
+| ⚡ **Exponentiation** | Power (^) operation for high-precision exponentiation |
 | ➖ **Negation** | Toggle sign (+/-) for quick negative number entry |
 | 💾 **Persistent History** | Calculation history saved to localStorage |
 | 📝 **Expression Display** | Secondary display shows current operation (e.g., `100 + 50`) |
@@ -239,6 +240,28 @@ cd frontend && npm test -- src/features/calculator/hooks/useCalculator.test.ts
 | **Component Tests** | React Testing Library | `frontend/src/**/*.test.tsx` |
 | **Integration Tests** | Full user flow testing | `frontend/src/**/*.test.tsx` |
 
+### End-to-End (E2E) Tests (Playwright)
+
+Run full browser-based tests to verify critical user flows:
+
+```bash
+# Run E2E tests (headless)
+cd frontend && npx playwright test
+
+# Run E2E tests with UI
+cd frontend && npx playwright test --ui
+
+# Show last test report
+cd frontend && npx playwright show-report
+```
+
+These tests verify the entire application stack (Frontend + Backend) working together, covering:
+- **Basic Arithmetic**: Precision and chained operations
+- **Scientific Functions**: Square root, power, reciprocal
+- **Keyboard Input**: Full keyboard navigation support
+- **State Persistence**: History saving and clearing
+- **Error Handling**: Visual feedback for invalid operations
+
 ### Code Quality
 
 ```bash
@@ -279,6 +302,7 @@ The calculator supports full keyboard interaction:
 | `%` | Percent (divide by 100) |
 | `Enter` or `=` | Calculate result |
 | `Escape` or `C` | Clear all |
+| `^` | Power (exponentiation) |
 | `Backspace` | Delete last digit |
 | `Ctrl+C` / `Cmd+C` | Copy current value |
 | `Ctrl+V` / `Cmd+V` | Paste number |
@@ -316,7 +340,7 @@ curl -X POST http://localhost:8080/api/calculate \
 }
 ```
 
-**Operators:** `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `PERCENT`, `SQRT`, `INVERT`
+**Operators:** `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `PERCENT`, `SQRT`, `INVERT`, `POWER`
 
 ### API Examples
 
@@ -407,6 +431,24 @@ Property-based tests with `gopter` verify **mathematical laws** rather than spec
 - **Inversion**: `(a + b) - b = a`
 
 Each test runs 100 iterations with randomly generated inputs, providing much stronger guarantees than example-based tests.
+
+### Why Echo API Response (Audit Trail)?
+
+The API response echoes back the input parameters (`operandA`, `operandB`, `operator`) alongside the `result`:
+
+```json
+{
+  "result": "3364",
+  "operandA": "58",
+  "operandB": "2",
+  "operator": "POWER"
+}
+```
+
+**Rationale:**
+1.  **Stateless Verification**: The response serves as a complete, self-contained record of the transaction. Logs can store just the response and still have full context.
+2.  **Concurrency Safety**: In high-traffic systems, echoing parameters ensures the client can definitively match a response to its request, supplementing the `request_id`.
+3.  **Audit Compliance**: Fintech standards often require proof of *what was requested* to be stored alongside *what was calculated* to debug discrepancies.
 
 ### Why Clean Architecture?
 

@@ -83,7 +83,6 @@
 
 /* Function keys (Clear) */
 .key-clear {
-  grid-column: span 2;
   background: #ef4444;
   color: #ffffff;
   font-weight: 600;

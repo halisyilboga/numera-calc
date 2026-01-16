@@ -167,7 +167,7 @@ As a user, I want to see a scrollable list of my previous calculations so that I
 
 The following features are acknowledged as valuable. Some have been implemented in Phase 8, while others are planned for Phase 9+:
 
-- **Scientific Operations**: Exponentiation (`^`), Square Root (`sqrt`), Reciprocal (`1/x`) (Planned Phase 9).
+- **Scientific Operations**: Reciprocal (`1/x`), Power (`^`) and Square Root (`sqrt`) (Implemented).
 - **Percentage**: Percentage operator (`%`) (Implemented, Refactoring planned).
 - **Negation**: Toggle positive/negative (`+/-`) (Implemented).
 - **Complex Expressions**: Parentheses and Order of Operations (PEMDAS) support (Deferred).

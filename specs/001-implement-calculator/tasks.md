@@ -138,6 +138,7 @@
 
 ### Future Options
 - [x] T060 [OPT-1] Implement Scientific Functions (1/x, Sqrt) - Requires Backend & Keypad expansion.
+- [x] T060b [OPT-1] Implement Exponentiation (^) - Added in Phase 8b.
 - [x] T061 [OPT-2] Implement Interactive History (Click log item to load into calculator).
 
 ## Phase 10: E2E Testing
@@ -150,6 +151,7 @@
 - [x] T064 Write E2E test: Keyboard Navigation & Shortcuts
 - [x] T065 Write E2E test: History Persistence & Reload
 - [x] T066 Write E2E test: Error Handling & Visual Feedback
+- [x] T066b Write E2E test: Scientific Functions & Exponentiation
 
 
 

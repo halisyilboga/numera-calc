@@ -13,7 +13,7 @@ make test
 
 ## Backend Tests (Go)
 
-**Current Coverage: ~95%** ✅
+**Current Coverage: ~95%** (Core Business Logic) ✅
 
 ### Run Commands
 
@@ -48,7 +48,7 @@ Located in `internal/service/calculator_test.go`, these tests verify mathematica
 
 ## Frontend Tests (React/TypeScript)
 
-**Current Coverage: ~83%** (Core Hook + Components)
+**Current Coverage: ~83%** (117 Unit/Integration Tests)
 
 ### Run Commands
 
@@ -95,6 +95,39 @@ npm test -- --coverage
 
 ### Note on Coverage
 Some lines in `useCalculator.ts` (async error handlers) and `Keypad.tsx` (CSS class assignments) are reported as uncovered by V8 but are verified through integration tests or safe to ignore.
+
+---
+
+## E2E Tests (Playwright)
+
+**Current Status:** ✅ 16 Passed
+
+End-to-End tests run in a real browser instance (Chromium/Webkit/Firefox) to verify the application behaves correctly from a user's perspective.
+
+### Run Commands
+
+```bash
+cd frontend
+
+# Run all E2E tests (headless)
+npx playwright test
+
+# Run with interactive UI mode (Time travel, debugging)
+npx playwright test --ui
+
+# Show HTML report of last run
+npx playwright show-report
+```
+
+### Test Scenarios (`e2e/calculator.spec.ts`)
+
+| Scenario | Description |
+|----------|-------------|
+| **Basic Arithmetic** | Verifies precision (`0.1+0.2=0.3`), chaining, and division by zero handling |
+| **Scientific Functions** | Verifies Square Root, Reciprocal, Percent, and **Power (^)** |
+| **Keyboard Input** | Verifies full keyboard support including `Enter`, `Escape`, `Backspace` |
+| **History** | Verifies calculation history persistence and clearing |
+| **Display** | Verifies expression preview and thousands separators |
 
 ---
 
