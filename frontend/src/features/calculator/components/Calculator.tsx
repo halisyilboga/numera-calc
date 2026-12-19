@@ -54,17 +54,20 @@ export function Calculator() {
     try {
       const text = await navigator.clipboard.readText();
       const cleanNumber = text.trim().replace(/,/g, ''); // Remove commas
-      if (/^-?\d*\.?\d*$/.test(cleanNumber) && cleanNumber) {
-        // Valid number - input each digit
+      const isNegative = cleanNumber.startsWith('-');
+      const digits = isNegative ? cleanNumber.slice(1) : cleanNumber;
+      if (/^(?:\d+\.?\d*|\.\d+)$/.test(digits)) {
+        // Input the magnitude first, then apply the sign to the final operand.
         clear();
-        for (const char of cleanNumber) {
-          if (char === '-') {
-            negate();
-          } else if (char === '.') {
+        for (const char of digits) {
+          if (char === '.') {
             inputDecimal();
           } else {
             inputNumber(char);
           }
+        }
+        if (isNegative) {
+          negate();
         }
       }
     } catch (err) {
