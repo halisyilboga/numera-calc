@@ -65,6 +65,7 @@ export interface CalculatorReducerState {
  * Action types for calculator reducer
  */
 export type CalculatorAction =
+  | { type: 'PASTE_NUMBER'; payload: string }
   | { type: 'INPUT_DIGIT'; payload: string }
   | { type: 'INPUT_DECIMAL' }
   | { type: 'SELECT_OPERATOR'; payload: Operator }

@@ -25,6 +25,7 @@ export function Calculator() {
     isLoading,
     history,
     currentOperator,
+    pasteNumber,
     inputNumber,
     inputOperator,
     inputDecimal,
@@ -52,28 +53,11 @@ export function Calculator() {
 
   const pasteFromClipboard = useCallback(async () => {
     try {
-      const text = await navigator.clipboard.readText();
-      const cleanNumber = text.trim().replace(/,/g, ''); // Remove commas
-      const isNegative = cleanNumber.startsWith('-');
-      const digits = isNegative ? cleanNumber.slice(1) : cleanNumber;
-      if (/^(?:\d+\.?\d*|\.\d+)$/.test(digits)) {
-        // Input the magnitude first, then apply the sign to the final operand.
-        clear();
-        for (const char of digits) {
-          if (char === '.') {
-            inputDecimal();
-          } else {
-            inputNumber(char);
-          }
-        }
-        if (isNegative) {
-          negate();
-        }
-      }
+      pasteNumber(await navigator.clipboard.readText());
     } catch (err) {
       console.error('Failed to paste:', err);
     }
-  }, [clear, negate, inputDecimal, inputNumber]);
+  }, [pasteNumber]);
 
   // Keyboard event handler
   useEffect(() => {

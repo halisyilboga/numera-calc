@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, beforeAll, afterEach, afterAll, vi } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -249,20 +249,30 @@ describe('Calculator Component', () => {
     });
 
     it('pastes negative numbers with their sign preserved', async () => {
-      const clipboard = {
-        readText: vi.fn().mockResolvedValue('-1,234.5'),
-        writeText: vi.fn(),
-      };
-      Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
-
+      const user = userEvent.setup();
       render(<Calculator />);
-      fireEvent.keyDown(window, { key: 'v', ctrlKey: true });
+      await navigator.clipboard.writeText('-1,234.5');
+      await user.keyboard('{Control>}v{/Control}');
+      expect(await screen.findByText('-1,234.5')).toBeInTheDocument();
+    });
 
-      await waitFor(() => {
-        expect(screen.getByText('-1,234.5')).toBeInTheDocument();
-      });
+    it.each(['8+', '8+3'])('pastes into the second operand of %s', async (keys) => {
+      const user = userEvent.setup();
+      render(<Calculator />);
+      await user.keyboard(keys);
+      await navigator.clipboard.writeText(' -.50 ');
+      await user.keyboard('{Meta>}v{/Meta}');
+      expect(await screen.findByText('8 + -0.50')).toBeInTheDocument();
+      expect(screen.getByText('-0.50')).toBeInTheDocument();
+    });
 
-      Reflect.deleteProperty(navigator, 'clipboard');
+    it.each(['1,2', '-1,,234', '1.2,3', '-.'])('ignores invalid paste %s', async (text) => {
+      const user = userEvent.setup();
+      render(<Calculator />);
+      await user.keyboard('87');
+      await navigator.clipboard.writeText(text);
+      await user.keyboard('{Control>}v{/Control}');
+      expect(screen.getByText('87')).toBeInTheDocument();
     });
 
     it('prevents default behavior for calculator keys', async () => {

@@ -61,9 +61,9 @@ function startNewInput(
 }
 
 /**
- * Helper: Apply a unary result to the active operand
+ * Helper: Replace the active operand and synchronize the expression
  */
-function applyUnaryResult(
+function replaceActiveOperand(
   state: CalculatorReducerState,
   value: string
 ): CalculatorReducerState {
@@ -102,6 +102,21 @@ export function calculatorReducer(
   action: CalculatorAction
 ): CalculatorReducerState {
   switch (action.type) {
+    case 'PASTE_NUMBER': {
+      if (state.isLoading) return state;
+      const text = action.payload.trim();
+      // Validate thousands groups before removing commas. Keep decimal precision.
+      if (!/^-?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(text)) {
+        return state;
+      }
+      const magnitude = text.replace(/^-|,/g, '').replace(/^0+(?=\d)/, '').replace(/^\./, '0.');
+      const value = text.startsWith('-') && magnitude !== '0' ? '-' + magnitude : magnitude;
+      if (state.currentState === CalculatorState.OPERATOR || state.currentState === CalculatorState.INPUT_B) {
+        return replaceActiveOperand({ ...state, currentState: CalculatorState.INPUT_B }, value);
+      }
+      return startNewInput(state, value);
+    }
+
     case 'INPUT_DIGIT': {
       const digit = action.payload;
 
@@ -400,7 +415,7 @@ export function calculatorReducer(
     case 'SQRT':
     case 'INVERT':
       // Payload contains the unary operation result from the backend
-      return applyUnaryResult(state, action.payload);
+      return replaceActiveOperand(state, action.payload);
 
     // Negate - toggle sign of current value
     case 'NEGATE': {
@@ -410,7 +425,7 @@ export function calculatorReducer(
       const negatedValue = currentValue.startsWith('-')
         ? currentValue.slice(1)
         : `-${currentValue}`;
-      return applyUnaryResult(state, negatedValue);
+      return replaceActiveOperand(state, negatedValue);
     }
 
     default:

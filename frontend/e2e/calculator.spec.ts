@@ -60,6 +60,19 @@ test.describe('Calculator E2E Tests', () => {
       await expect(page.locator('.display-value')).toHaveText('10');
     });
 
+    test('calculates with a pasted negative second operand', async ({ page }) => {
+      await page.getByRole('button', { name: '8', exact: true }).click();
+      await page.getByRole('button', { name: '+', exact: true }).click();
+      await expect(page.locator('.display-expression')).toHaveText('8 +');
+      await page.evaluate(() => {
+        navigator.clipboard.readText = async () => '-1,234.5';
+      });
+      await page.keyboard.press('Control+v');
+      await expect(page.locator('.display-value')).toHaveText('-1,234.5');
+      await page.keyboard.press('Enter');
+      await expect(page.locator('.display-value')).toHaveText('-1,226.5');
+    });
+
     test('clears display with Escape key', async ({ page }) => {
       await page.locator('.calculator').focus();
       await page.keyboard.type('999');
