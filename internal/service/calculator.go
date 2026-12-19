@@ -40,15 +40,21 @@ func NewCalculatorService(maxPrecision int32) *CalculatorService {
 // Calculate performs an arithmetic operation on two operands with exact decimal precision.
 // It implements the Calculator interface.
 func (s *CalculatorService) Calculate(ctx context.Context, req domain.CalculationRequest) (*domain.CalculationResult, error) {
-	// Parse operands
+	// Parse operandA for every operation
 	a, err := domain.ToDecimal(req.OperandA)
 	if err != nil {
 		return nil, fmt.Errorf("%w: operandA '%s': %v", ErrInvalidOperand, req.OperandA, err)
 	}
 
-	b, err := domain.ToDecimal(req.OperandB)
-	if err != nil {
-		return nil, fmt.Errorf("%w: operandB '%s': %v", ErrInvalidOperand, req.OperandB, err)
+	// Unary operations do not use operandB, so only parse it when required.
+	var b decimal.Decimal
+	switch req.Operator {
+	case domain.OperatorPercent, domain.OperatorSqrt, domain.OperatorInvert:
+	default:
+		b, err = domain.ToDecimal(req.OperandB)
+		if err != nil {
+			return nil, fmt.Errorf("%w: operandB '%s': %v", ErrInvalidOperand, req.OperandB, err)
+		}
 	}
 
 	// Perform the operation
