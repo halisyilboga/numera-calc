@@ -61,6 +61,39 @@ function startNewInput(
 }
 
 /**
+ * Helper: Apply a unary result to the active operand
+ */
+function applyUnaryResult(
+  state: CalculatorReducerState,
+  value: string
+): CalculatorReducerState {
+  if (
+    state.currentState === CalculatorState.INPUT_A ||
+    state.currentState === CalculatorState.RESULT
+  ) {
+    return {
+      ...state,
+      currentState: CalculatorState.INPUT_A,
+      display: value,
+      operandA: value,
+      operandB: null,
+      operator: null,
+      result: null,
+      expression: '',
+    };
+  }
+  if (state.currentState === CalculatorState.INPUT_B) {
+    return {
+      ...state,
+      display: value,
+      operandB: value,
+      expression: `${state.operandA} ${formatOperator(state.operator!)} ${value}`,
+    };
+  }
+  return state;
+}
+
+/**
  * Pure reducer function for calculator state transitions
  * Implements FSM pattern for robust state management
  */
@@ -363,90 +396,21 @@ export function calculatorReducer(
       }
     }
 
-    case 'PERCENT': {
-      // Payload contains the calculated percent value from backend
-      const percentValue = action.payload; 
-      
-      if (state.currentState === CalculatorState.INPUT_A || state.currentState === CalculatorState.RESULT) {
-        return {
-          ...state,
-          currentState: CalculatorState.INPUT_A,
-          display: percentValue,
-          operandA: percentValue,
-          operandB: null,
-          operator: null,
-          result: null,
-          expression: '',
-        };
-      } else if (state.currentState === CalculatorState.INPUT_B) {
-        return {
-          ...state,
-          display: percentValue,
-          operandB: percentValue,
-          // Update expression if we are in second operand
-          expression: `${state.operandA} ${formatOperator(state.operator!)} ${percentValue}`,
-        };
-      }
-      return state;
-    }
-
+    case 'PERCENT':
     case 'SQRT':
-    case 'INVERT': {
-      // Logic same as percent - unitary operation result from backend
-       const newValue = action.payload; 
-      
-      if (state.currentState === CalculatorState.INPUT_A || state.currentState === CalculatorState.RESULT) {
-        return {
-          ...state,
-          currentState: CalculatorState.INPUT_A,
-          display: newValue,
-          operandA: newValue,
-          operandB: null,
-          operator: null,
-          result: null,
-          expression: '',
-        };
-      } else if (state.currentState === CalculatorState.INPUT_B) {
-        return {
-          ...state,
-          display: newValue,
-          operandB: newValue,
-          // Update expression if we are in second operand
-          expression: `${state.operandA} ${formatOperator(state.operator!)} ${newValue}`,
-        };
-      }
-      return state;
-    }
+    case 'INVERT':
+      // Payload contains the unary operation result from the backend
+      return applyUnaryResult(state, action.payload);
 
     // Negate - toggle sign of current value
     case 'NEGATE': {
       const currentValue = state.display;
       if (!currentValue || currentValue === '0') return state;
-      
-      const negatedValue = currentValue.startsWith('-') 
-        ? currentValue.slice(1) 
+
+      const negatedValue = currentValue.startsWith('-')
+        ? currentValue.slice(1)
         : `-${currentValue}`;
-      
-      if (state.currentState === CalculatorState.INPUT_A || state.currentState === CalculatorState.RESULT) {
-        return {
-          ...state,
-          currentState: CalculatorState.INPUT_A,
-          display: negatedValue,
-          operandA: negatedValue,
-          operandB: null,
-          operator: null,
-          result: null,
-          expression: '',
-        };
-      } else if (state.currentState === CalculatorState.INPUT_B) {
-        return {
-          ...state,
-          display: negatedValue,
-          operandB: negatedValue,
-          expression: `${state.operandA} ${formatOperator(state.operator!)} ${negatedValue}`,
-        };
-      }
-      return state;
+      return applyUnaryResult(state, negatedValue);
     }
 
     default:
