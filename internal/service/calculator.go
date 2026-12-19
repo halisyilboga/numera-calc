@@ -74,7 +74,7 @@ func (s *CalculatorService) Calculate(ctx context.Context, req domain.Calculatio
 
 	case domain.OperatorPercent:
 		// Unary operation - divide operandA by 100
-		result = a.Div(decimal.NewFromInt(100))
+		result = a.Shift(-2)
 		return &domain.CalculationResult{
 			Result:   domain.FromDecimal(result),
 			OperandA: req.OperandA,

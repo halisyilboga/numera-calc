@@ -133,6 +133,13 @@ func TestCalculatorService_BasicOperations(t *testing.T) {
 			wantError:  service.ErrDivisionByZero,
 		},
 		{
+			name:       "percent: preserve digits beyond division precision",
+			operandA:   "0.000000000000001",
+			operandB:   "100",
+			operator:   domain.OperatorPercent,
+			wantResult: "0.00000000000000001",
+		},
+		{
 			name:       "percent: 50% = 0.5",
 			operandA:   "50",
 			operandB:   "100",
