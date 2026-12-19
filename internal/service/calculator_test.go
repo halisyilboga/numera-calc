@@ -172,6 +172,35 @@ func TestCalculatorService_BasicOperations(t *testing.T) {
 			wantResult: "0.5",
 			wantError:  nil,
 		},
+		{
+			name:      "power: 0^0 is undefined",
+			operandA:  "0",
+			operandB:  "0",
+			operator:  domain.OperatorPower,
+			wantError: service.ErrUnsupportedOperation,
+		},
+		{
+			name:      "power: 0^-1 divides by zero",
+			operandA:  "0",
+			operandB:  "-1",
+			operator:  domain.OperatorPower,
+			wantError: service.ErrDivisionByZero,
+		},
+		{
+			name:      "power: negative base fractional exponent",
+			operandA:  "-2",
+			operandB:  "0.5",
+			operator:  domain.OperatorPower,
+			wantError: service.ErrUnsupportedOperation,
+		},
+		{
+			name:       "power: negative base even exponent",
+			operandA:   "-2",
+			operandB:   "2",
+			operator:   domain.OperatorPower,
+			wantResult: "4",
+			wantError:  nil,
+		},
 	}
 
 	for _, tt := range tests {

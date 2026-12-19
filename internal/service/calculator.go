@@ -113,6 +113,18 @@ func (s *CalculatorService) Calculate(ctx context.Context, req domain.Calculatio
 		result = one.DivRound(a, s.maxPrecision)
 
 	case domain.OperatorPower:
+		// Pow silently returns 0 for undefined cases; reject them explicitly.
+		if a.IsZero() {
+			if b.IsZero() {
+				return nil, fmt.Errorf("%w: zero to the power of zero is undefined", ErrUnsupportedOperation)
+			}
+			if b.IsNegative() {
+				return nil, ErrDivisionByZero
+			}
+		}
+		if a.IsNegative() && !b.IsInteger() {
+			return nil, fmt.Errorf("%w: negative base requires an integer exponent", ErrUnsupportedOperation)
+		}
 		result = a.Pow(b)
 
 	default:
