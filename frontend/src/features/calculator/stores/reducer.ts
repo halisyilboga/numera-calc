@@ -61,6 +61,39 @@ function startNewInput(
 }
 
 /**
+ * Helper: Replace the active operand and synchronize the expression
+ */
+function replaceActiveOperand(
+  state: CalculatorReducerState,
+  value: string
+): CalculatorReducerState {
+  if (
+    state.currentState === CalculatorState.INPUT_A ||
+    state.currentState === CalculatorState.RESULT
+  ) {
+    return {
+      ...state,
+      currentState: CalculatorState.INPUT_A,
+      display: value,
+      operandA: value,
+      operandB: null,
+      operator: null,
+      result: null,
+      expression: '',
+    };
+  }
+  if (state.currentState === CalculatorState.INPUT_B) {
+    return {
+      ...state,
+      display: value,
+      operandB: value,
+      expression: `${state.operandA} ${formatOperator(state.operator!)} ${value}`,
+    };
+  }
+  return state;
+}
+
+/**
  * Pure reducer function for calculator state transitions
  * Implements FSM pattern for robust state management
  */
@@ -69,6 +102,21 @@ export function calculatorReducer(
   action: CalculatorAction
 ): CalculatorReducerState {
   switch (action.type) {
+    case 'PASTE_NUMBER': {
+      if (state.isLoading) return state;
+      const text = action.payload.trim();
+      // Validate thousands groups before removing commas. Keep decimal precision.
+      if (!/^-?(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d*)?|\.\d+)$/.test(text)) {
+        return state;
+      }
+      const magnitude = text.replace(/^-|,/g, '').replace(/^0+(?=\d)/, '').replace(/^\./, '0.');
+      const value = text.startsWith('-') && magnitude !== '0' ? '-' + magnitude : magnitude;
+      if (state.currentState === CalculatorState.OPERATOR || state.currentState === CalculatorState.INPUT_B) {
+        return replaceActiveOperand({ ...state, currentState: CalculatorState.INPUT_B }, value);
+      }
+      return startNewInput(state, value);
+    }
+
     case 'INPUT_DIGIT': {
       const digit = action.payload;
 
@@ -363,90 +411,21 @@ export function calculatorReducer(
       }
     }
 
-    case 'PERCENT': {
-      // Payload contains the calculated percent value from backend
-      const percentValue = action.payload; 
-      
-      if (state.currentState === CalculatorState.INPUT_A || state.currentState === CalculatorState.RESULT) {
-        return {
-          ...state,
-          currentState: CalculatorState.INPUT_A,
-          display: percentValue,
-          operandA: percentValue,
-          operandB: null,
-          operator: null,
-          result: null,
-          expression: '',
-        };
-      } else if (state.currentState === CalculatorState.INPUT_B) {
-        return {
-          ...state,
-          display: percentValue,
-          operandB: percentValue,
-          // Update expression if we are in second operand
-          expression: `${state.operandA} ${formatOperator(state.operator!)} ${percentValue}`,
-        };
-      }
-      return state;
-    }
-
+    case 'PERCENT':
     case 'SQRT':
-    case 'INVERT': {
-      // Logic same as percent - unitary operation result from backend
-       const newValue = action.payload; 
-      
-      if (state.currentState === CalculatorState.INPUT_A || state.currentState === CalculatorState.RESULT) {
-        return {
-          ...state,
-          currentState: CalculatorState.INPUT_A,
-          display: newValue,
-          operandA: newValue,
-          operandB: null,
-          operator: null,
-          result: null,
-          expression: '',
-        };
-      } else if (state.currentState === CalculatorState.INPUT_B) {
-        return {
-          ...state,
-          display: newValue,
-          operandB: newValue,
-          // Update expression if we are in second operand
-          expression: `${state.operandA} ${formatOperator(state.operator!)} ${newValue}`,
-        };
-      }
-      return state;
-    }
+    case 'INVERT':
+      // Payload contains the unary operation result from the backend
+      return replaceActiveOperand(state, action.payload);
 
     // Negate - toggle sign of current value
     case 'NEGATE': {
       const currentValue = state.display;
       if (!currentValue || currentValue === '0') return state;
-      
-      const negatedValue = currentValue.startsWith('-') 
-        ? currentValue.slice(1) 
+
+      const negatedValue = currentValue.startsWith('-')
+        ? currentValue.slice(1)
         : `-${currentValue}`;
-      
-      if (state.currentState === CalculatorState.INPUT_A || state.currentState === CalculatorState.RESULT) {
-        return {
-          ...state,
-          currentState: CalculatorState.INPUT_A,
-          display: negatedValue,
-          operandA: negatedValue,
-          operandB: null,
-          operator: null,
-          result: null,
-          expression: '',
-        };
-      } else if (state.currentState === CalculatorState.INPUT_B) {
-        return {
-          ...state,
-          display: negatedValue,
-          operandB: negatedValue,
-          expression: `${state.operandA} ${formatOperator(state.operator!)} ${negatedValue}`,
-        };
-      }
-      return state;
+      return replaceActiveOperand(state, negatedValue);
     }
 
     default:

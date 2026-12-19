@@ -18,6 +18,8 @@
   display: flex !important;
   justify-content: center;
   align-items: center;
+  position: relative;
+  overflow: hidden;
 }
 
 .key:hover:not(:disabled) {
@@ -153,19 +155,6 @@
 
 .key:hover:not(:disabled)::before {
   opacity: 1;
-}
-
-/* Add ripple effect */
-.key {
-  position: relative;
-  overflow: hidden;
-}
-
-@keyframes ripple {
-  to {
-    transform: scale(4);
-    opacity: 0;
-  }
 }
 
 /* T047: Keyboard visual feedback active state */

@@ -21,6 +21,7 @@ export interface UseCalculatorReturn {
   currentOperator: Operator | null;
 
   // Actions
+  pasteNumber: (text: string) => void;
   inputNumber: (digit: string) => void;
   inputOperator: (operator: Operator) => void;
   inputDecimal: () => void;
@@ -86,6 +87,10 @@ export function useCalculator(): UseCalculatorReturn {
   useEffect(() => {
     saveHistoryToStorage(state.history);
   }, [state.history]);
+
+  const pasteNumber = useCallback((text: string) => {
+    dispatch({ type: 'PASTE_NUMBER', payload: text });
+  }, []);
 
   const inputNumber = useCallback((digit: string) => {
     dispatch({ type: 'INPUT_DIGIT', payload: digit });
@@ -257,6 +262,7 @@ export function useCalculator(): UseCalculatorReturn {
     isLoading: state.isLoading,
     history: state.history,
     currentOperator: state.operator,
+    pasteNumber,
     inputNumber,
     inputOperator,
     inputDecimal,

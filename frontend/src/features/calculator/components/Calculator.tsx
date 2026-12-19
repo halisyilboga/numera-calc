@@ -25,6 +25,7 @@ export function Calculator() {
     isLoading,
     history,
     currentOperator,
+    pasteNumber,
     inputNumber,
     inputOperator,
     inputDecimal,
@@ -52,25 +53,11 @@ export function Calculator() {
 
   const pasteFromClipboard = useCallback(async () => {
     try {
-      const text = await navigator.clipboard.readText();
-      const cleanNumber = text.trim().replace(/,/g, ''); // Remove commas
-      if (/^-?\d*\.?\d*$/.test(cleanNumber) && cleanNumber) {
-        // Valid number - input each digit
-        clear();
-        for (const char of cleanNumber) {
-          if (char === '-') {
-            negate();
-          } else if (char === '.') {
-            inputDecimal();
-          } else {
-            inputNumber(char);
-          }
-        }
-      }
+      pasteNumber(await navigator.clipboard.readText());
     } catch (err) {
       console.error('Failed to paste:', err);
     }
-  }, [clear, negate, inputDecimal, inputNumber]);
+  }, [pasteNumber]);
 
   // Keyboard event handler
   useEffect(() => {

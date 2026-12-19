@@ -254,6 +254,40 @@ func TestCalculatorService_BasicOperations(t *testing.T) {
 	}
 }
 
+// TestCalculatorService_UnaryOperationsIgnoreOperandB verifies that unary
+// operations succeed even when the unused operandB is not a valid decimal.
+func TestCalculatorService_UnaryOperationsIgnoreOperandB(t *testing.T) {
+	calc := service.NewCalculatorService(16)
+	ctx := context.Background()
+
+	tests := []struct {
+		name       string
+		operandA   string
+		operator   domain.Operator
+		wantResult string
+	}{
+		{name: "percent", operandA: "50", operator: domain.OperatorPercent, wantResult: "0.5"},
+		{name: "square root", operandA: "9", operator: domain.OperatorSqrt, wantResult: "3"},
+		{name: "invert", operandA: "4", operator: domain.OperatorInvert, wantResult: "0.25"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result, err := calc.Calculate(ctx, domain.CalculationRequest{
+				OperandA: tt.operandA,
+				OperandB: "not-a-number",
+				Operator: tt.operator,
+			})
+			if err != nil {
+				t.Fatalf("Calculate() unexpected error = %v", err)
+			}
+			if result.Result != tt.wantResult {
+				t.Errorf("Calculate() result = %v, want %v", result.Result, tt.wantResult)
+			}
+		})
+	}
+}
+
 // TestCalculatorService_PrecisionLimit tests that 1/3 results in exactly 16 decimal places
 func TestCalculatorService_PrecisionLimit(t *testing.T) {
 	calc := service.NewCalculatorService(16)

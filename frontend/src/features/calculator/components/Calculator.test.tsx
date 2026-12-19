@@ -248,6 +248,33 @@ describe('Calculator Component', () => {
       });
     });
 
+    it('pastes negative numbers with their sign preserved', async () => {
+      const user = userEvent.setup();
+      render(<Calculator />);
+      await navigator.clipboard.writeText('-1,234.5');
+      await user.keyboard('{Control>}v{/Control}');
+      expect(await screen.findByText('-1,234.5')).toBeInTheDocument();
+    });
+
+    it.each(['8+', '8+3'])('pastes into the second operand of %s', async (keys) => {
+      const user = userEvent.setup();
+      render(<Calculator />);
+      await user.keyboard(keys);
+      await navigator.clipboard.writeText(' -.50 ');
+      await user.keyboard('{Meta>}v{/Meta}');
+      expect(await screen.findByText('8 + -0.50')).toBeInTheDocument();
+      expect(screen.getByText('-0.50')).toBeInTheDocument();
+    });
+
+    it.each(['1,2', '-1,,234', '1.2,3', '-.'])('ignores invalid paste %s', async (text) => {
+      const user = userEvent.setup();
+      render(<Calculator />);
+      await user.keyboard('87');
+      await navigator.clipboard.writeText(text);
+      await user.keyboard('{Control>}v{/Control}');
+      expect(screen.getByText('87')).toBeInTheDocument();
+    });
+
     it('prevents default behavior for calculator keys', async () => {
       const user = userEvent.setup();
       render(<Calculator />);

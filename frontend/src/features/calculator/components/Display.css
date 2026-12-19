@@ -13,19 +13,6 @@
   position: relative;
 }
 
-/* Operator indicator in display area */
-.display-operator-indicator {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  font-size: 1rem;
-  color: #6b7280;
-  background: rgba(229, 231, 235, 0.5);
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-weight: 500;
-}
-
 /* Secondary expression display */
 .display-expression {
   font-size: 1rem;
