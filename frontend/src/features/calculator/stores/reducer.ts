@@ -331,55 +331,17 @@ export function calculatorReducer(
     }
 
     case 'DELETE': {
-      // Backspace functionality
+      const newDisplay = state.display.slice(0, -1);
+      const empty = !newDisplay || newDisplay === '-';
       switch (state.currentState) {
-        // T058: Handle RESULT state - allow editing the result
-        case CalculatorState.RESULT: {
-          if (state.display.length <= 1) {
-            return {
-              ...state,
-              currentState: CalculatorState.INIT,
-              display: '0',
-              operandA: null,
-              operandB: null,
-              operator: null,
-              result: null,
-              expression: '',
-            };
-          }
-          const newDisplay = state.display.slice(0, -1);
-          return {
-            ...state,
-            currentState: CalculatorState.INPUT_A,
-            display: newDisplay,
-            operandA: newDisplay,
-            operandB: null,
-            operator: null,
-            result: null,
-            expression: '',
-          };
-        }
-
-        case CalculatorState.INPUT_A: {
-          if (state.display.length <= 1) {
-            return {
-              ...state,
-              currentState: CalculatorState.INIT,
-              display: '0',
-              operandA: null,
-              expression: '',
-            };
-          }
-          const newDisplay = state.display.slice(0, -1);
-          return {
-            ...state,
-            display: newDisplay,
-            operandA: newDisplay,
-          };
-        }
+        case CalculatorState.RESULT:
+        case CalculatorState.INPUT_A:
+          return empty
+            ? { ...initialCalculatorState, history: state.history }
+            : startNewInput(state, newDisplay);
 
         case CalculatorState.INPUT_B: {
-          if (state.display.length <= 1) {
+          if (empty) {
             return {
               ...state,
               currentState: CalculatorState.OPERATOR,
@@ -388,7 +350,6 @@ export function calculatorReducer(
               expression: `${state.operandA} ${formatOperator(state.operator!)}`,
             };
           }
-          const newDisplay = state.display.slice(0, -1);
           return {
             ...state,
             display: newDisplay,

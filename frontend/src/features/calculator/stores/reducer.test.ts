@@ -510,6 +510,21 @@ describe('calculatorReducer', () => {
     };
     const inB = { ...base, currentState: CalculatorState.INPUT_B };
 
+    it.each([CalculatorState.INPUT_A, CalculatorState.RESULT])(
+      'removes the sign with the last digit in %s',
+      (currentState) => {
+        const state = { ...initialCalculatorState, currentState, display: '-2', operandA: '-2' };
+        expect(calculatorReducer(state, { type: 'DELETE' })).toEqual(initialCalculatorState);
+      }
+    );
+
+    it('restores the pending expression when deleting a negative single digit', () => {
+      const state = { ...inB, display: '-2', operandB: '-2', expression: '5 + -2' };
+      expect(calculatorReducer(state, { type: 'DELETE' })).toMatchObject({
+        currentState: CalculatorState.OPERATOR, display: '5', operandB: null, expression: '5 +',
+      });
+    });
+
     it('recovers from error on digit or decimal', () => {
       const errored = { ...inB, currentState: CalculatorState.ERROR, error: 'Cannot divide by zero' };
       expect(calculatorReducer(errored, { type: 'INPUT_DIGIT', payload: '7' })).toMatchObject({
