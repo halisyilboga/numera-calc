@@ -74,11 +74,7 @@ func (s *CalculatorService) Calculate(ctx context.Context, req domain.Calculatio
 
 	case domain.OperatorPercent:
 		// Unary operation - divide operandA by 100
-		valA, err := domain.ToDecimal(req.OperandA)
-		if err != nil {
-			return nil, ErrInvalidOperand
-		}
-		result = valA.Div(decimal.NewFromFloat(100))
+		result = a.Div(decimal.NewFromInt(100))
 		return &domain.CalculationResult{
 			Result:   domain.FromDecimal(result),
 			OperandA: req.OperandA,
@@ -88,15 +84,11 @@ func (s *CalculatorService) Calculate(ctx context.Context, req domain.Calculatio
 
 	case domain.OperatorSqrt:
 		// Unary operation - Square Root
-		valA, err := domain.ToDecimal(req.OperandA)
-		if err != nil {
-			return nil, ErrInvalidOperand
-		}
-		if valA.IsNegative() {
+		if a.IsNegative() {
 			return nil, fmt.Errorf("%w: cannot calculate square root of negative number", ErrUnsupportedOperation)
 		}
 		// Shopspring decimal doesn't have direct Sqrt, use Pow(0.5)
-		result = valA.Pow(decimal.NewFromFloat(0.5))
+		result = a.Pow(decimal.NewFromFloat(0.5))
 		return &domain.CalculationResult{
 			Result:   domain.FromDecimal(result),
 			OperandA: req.OperandA,

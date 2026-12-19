@@ -46,8 +46,7 @@ func main() {
 	router := chi.NewRouter()
 
 	// Standard middleware
-	router.Use(middleware.RequestID) // chi's built-in request ID (fallback)
-	router.Use(custommw.RequestID)   // Our custom request ID for correlation (FR-005)
+	router.Use(custommw.RequestID) // Request ID for correlation (FR-005)
 	router.Use(middleware.RealIP)
 	router.Use(middleware.Recoverer)
 	router.Use(middleware.Logger)
