@@ -498,4 +498,63 @@ describe('calculatorReducer', () => {
       expect(state.operandA).toBe('-15');
     });
   });
+
+  describe('ERROR recovery and expression sync', () => {
+    const base = {
+      ...initialCalculatorState,
+      display: '12',
+      operandA: '5',
+      operandB: '12',
+      operator: Operator.ADD,
+      expression: '5 + 12',
+    };
+    const inB = { ...base, currentState: CalculatorState.INPUT_B };
+
+    it.each([CalculatorState.INPUT_A, CalculatorState.RESULT])(
+      'removes the sign with the last digit in %s',
+      (currentState) => {
+        const state = { ...initialCalculatorState, currentState, display: '-2', operandA: '-2' };
+        expect(calculatorReducer(state, { type: 'DELETE' })).toEqual(initialCalculatorState);
+      }
+    );
+
+    it('restores the pending expression when deleting a negative single digit', () => {
+      const state = { ...inB, display: '-2', operandB: '-2', expression: '5 + -2' };
+      expect(calculatorReducer(state, { type: 'DELETE' })).toMatchObject({
+        currentState: CalculatorState.OPERATOR, display: '5', operandB: null, expression: '5 +',
+      });
+    });
+
+    it('recovers from error on digit or decimal', () => {
+      const errored = { ...inB, currentState: CalculatorState.ERROR, error: 'Cannot divide by zero' };
+      expect(calculatorReducer(errored, { type: 'INPUT_DIGIT', payload: '7' })).toMatchObject({
+        currentState: CalculatorState.INPUT_A, display: '7', operandA: '7', error: null, expression: '',
+      });
+      expect(calculatorReducer(errored, { type: 'INPUT_DECIMAL' })).toMatchObject({
+        currentState: CalculatorState.INPUT_A, display: '0.', error: null,
+      });
+    });
+
+    it('syncs expression on input, delete, negate and operator change', () => {
+      const resultState = { ...inB, currentState: CalculatorState.RESULT, display: '3', expression: '1 + 2' };
+      expect(calculatorReducer(resultState, { type: 'INPUT_DIGIT', payload: '5' }).expression).toBe('');
+      expect(calculatorReducer(inB, { type: 'DELETE' }).expression).toBe('5 + 1');
+      expect(calculatorReducer(inB, { type: 'NEGATE' }).expression).toBe('5 + -12');
+      const changed = calculatorReducer(inB, { type: 'SELECT_OPERATOR', payload: Operator.MULTIPLY });
+      expect(changed.expression).toBe('5 × 12');
+    });
+
+    it('syncs expression on chain, power formatting and history load', () => {
+      const chained = calculatorReducer(inB, {
+        type: 'CHAIN_SUCCESS',
+        payload: {
+          result: { result: '17', operandA: '5', operandB: '12', operator: Operator.ADD },
+          nextOperator: Operator.POWER,
+        },
+      });
+      expect(chained.expression).toBe('17 ^');
+      const entry = { ...base, id: '1', timestamp: new Date(), result: '17' };
+      expect(calculatorReducer(initialCalculatorState, { type: 'LOAD_HISTORY_ENTRY', payload: entry }).expression).toBe('5 + 12');
+    });
+  });
 });

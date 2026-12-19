@@ -14,6 +14,7 @@ function formatOperator(operator: string): string {
     SUBTRACT: '-',
     MULTIPLY: '×',
     DIVIDE: '÷',
+    POWER: '^',
   };
   return symbols[operator] || operator;
 }
@@ -39,6 +40,27 @@ function createHistoryEntry(
 }
 
 /**
+ * Helper: Start a fresh first operand, clearing any previous operation or error
+ */
+function startNewInput(
+  state: CalculatorReducerState,
+  displayValue: string
+): CalculatorReducerState {
+  return {
+    ...state,
+    currentState: CalculatorState.INPUT_A,
+    display: displayValue,
+    operandA: displayValue,
+    operator: null,
+    operandB: null,
+    result: null,
+    expression: '',
+    error: null,
+    isLoading: false,
+  };
+}
+
+/**
  * Pure reducer function for calculator state transitions
  * Implements FSM pattern for robust state management
  */
@@ -49,29 +71,18 @@ export function calculatorReducer(
   switch (action.type) {
     case 'INPUT_DIGIT': {
       const digit = action.payload;
-      
-      // Clear error when user starts new input
-      if (state.error) {
-        return {
-          ...state,
-          error: null,
-        };
+
+      // Start a fresh calculation from INIT, RESULT, or ERROR
+      if (
+        state.error ||
+        state.currentState === CalculatorState.ERROR ||
+        state.currentState === CalculatorState.INIT ||
+        state.currentState === CalculatorState.RESULT
+      ) {
+        return startNewInput(state, digit);
       }
 
       switch (state.currentState) {
-        case CalculatorState.INIT:
-        case CalculatorState.RESULT:
-          // Start new input
-          return {
-            ...state,
-            currentState: CalculatorState.INPUT_A,
-            display: digit,
-            operandA: digit,
-            operator: null,
-            operandB: null,
-            result: null,
-          };
-
         case CalculatorState.INPUT_A: {
           // Append to first operand
           const newDisplayA = state.display === '0' ? digit : state.display + digit;
@@ -113,28 +124,17 @@ export function calculatorReducer(
     }
 
     case 'INPUT_DECIMAL': {
-      // Clear error when user starts new input
-      if (state.error) {
-        return {
-          ...state,
-          error: null,
-        };
+      // Start a fresh calculation from INIT, RESULT, or ERROR
+      if (
+        state.error ||
+        state.currentState === CalculatorState.ERROR ||
+        state.currentState === CalculatorState.INIT ||
+        state.currentState === CalculatorState.RESULT
+      ) {
+        return startNewInput(state, '0.');
       }
 
       switch (state.currentState) {
-        case CalculatorState.INIT:
-        case CalculatorState.RESULT:
-          // Start new input with "0."
-          return {
-            ...state,
-            currentState: CalculatorState.INPUT_A,
-            display: '0.',
-            operandA: '0.',
-            operator: null,
-            operandB: null,
-            result: null,
-          };
-
         case CalculatorState.INPUT_A:
           // Add decimal to first operand if not present
           if (!state.display.includes('.')) {
@@ -154,6 +154,7 @@ export function calculatorReducer(
             currentState: CalculatorState.INPUT_B,
             display: '0.',
             operandB: '0.',
+            expression: `${state.operandA} ${formatOperator(state.operator!)} 0.`,
           };
 
         case CalculatorState.INPUT_B:
@@ -164,6 +165,7 @@ export function calculatorReducer(
               ...state,
               display: newDisplay,
               operandB: newDisplay,
+              expression: `${state.operandA} ${formatOperator(state.operator!)} ${newDisplay}`,
             };
           }
           return state;
@@ -188,23 +190,26 @@ export function calculatorReducer(
             ...state,
             currentState: CalculatorState.OPERATOR,
             operandA: state.display,
+            operandB: null,
+            result: null,
             operator,
             expression: `${state.display} ${formatOperator(operator)}`,
           };
 
         case CalculatorState.OPERATOR:
-          // Change operator
+          // Change operator and keep expression in sync
           return {
             ...state,
             operator,
+            expression: `${state.operandA} ${formatOperator(operator)}`,
           };
 
         case CalculatorState.INPUT_B:
-          // Could implement chained calculation here
-          // For now, just replace operator
+          // Replace pending operator while keeping the expression in sync
           return {
             ...state,
             operator,
+            expression: `${state.operandA} ${formatOperator(operator)} ${state.operandB}`,
           };
 
         default:
@@ -270,6 +275,7 @@ export function calculatorReducer(
         operandA: result.result, // Result becomes first operand
         operandB: null,
         operator: nextOperator, // Set the new operator
+        expression: `${result.result} ${formatOperator(nextOperator)}`,
         history: [historyEntry, ...state.history],
       };
     }
@@ -306,6 +312,7 @@ export function calculatorReducer(
         operandA: entry.operandA,
         operandB: entry.operandB,
         operator: entry.operator,
+        expression: entry.expression,
         result: {
           result: entry.result,
           operandA: entry.operandA,
@@ -324,60 +331,30 @@ export function calculatorReducer(
     }
 
     case 'DELETE': {
-      // Backspace functionality
+      const newDisplay = state.display.slice(0, -1);
+      const empty = !newDisplay || newDisplay === '-';
       switch (state.currentState) {
-        // T058: Handle RESULT state - allow editing the result
-        case CalculatorState.RESULT: {
-          if (state.display.length <= 1) {
-            return {
-              ...state,
-              currentState: CalculatorState.INIT,
-              display: '0',
-              operandA: null,
-              expression: '',
-            };
-          }
-          const newDisplay = state.display.slice(0, -1);
-          return {
-            ...state,
-            currentState: CalculatorState.INPUT_A,
-            display: newDisplay,
-            operandA: newDisplay,
-            expression: '',
-          };
-        }
-
-        case CalculatorState.INPUT_A: {
-          if (state.display.length <= 1) {
-            return {
-              ...state,
-              currentState: CalculatorState.INIT,
-              display: '0',
-              operandA: null,
-            };
-          }
-          const newDisplay = state.display.slice(0, -1);
-          return {
-            ...state,
-            display: newDisplay,
-            operandA: newDisplay,
-          };
-        }
+        case CalculatorState.RESULT:
+        case CalculatorState.INPUT_A:
+          return empty
+            ? { ...initialCalculatorState, history: state.history }
+            : startNewInput(state, newDisplay);
 
         case CalculatorState.INPUT_B: {
-          if (state.display.length <= 1) {
+          if (empty) {
             return {
               ...state,
               currentState: CalculatorState.OPERATOR,
               display: state.operandA || '0',
               operandB: null,
+              expression: `${state.operandA} ${formatOperator(state.operator!)}`,
             };
           }
-          const newDisplay = state.display.slice(0, -1);
           return {
             ...state,
             display: newDisplay,
             operandB: newDisplay,
+            expression: `${state.operandA} ${formatOperator(state.operator!)} ${newDisplay}`,
           };
         }
 
@@ -396,6 +373,10 @@ export function calculatorReducer(
           currentState: CalculatorState.INPUT_A,
           display: percentValue,
           operandA: percentValue,
+          operandB: null,
+          operator: null,
+          result: null,
+          expression: '',
         };
       } else if (state.currentState === CalculatorState.INPUT_B) {
         return {
@@ -420,6 +401,10 @@ export function calculatorReducer(
           currentState: CalculatorState.INPUT_A,
           display: newValue,
           operandA: newValue,
+          operandB: null,
+          operator: null,
+          result: null,
+          expression: '',
         };
       } else if (state.currentState === CalculatorState.INPUT_B) {
         return {
@@ -448,12 +433,17 @@ export function calculatorReducer(
           currentState: CalculatorState.INPUT_A,
           display: negatedValue,
           operandA: negatedValue,
+          operandB: null,
+          operator: null,
+          result: null,
+          expression: '',
         };
       } else if (state.currentState === CalculatorState.INPUT_B) {
         return {
           ...state,
           display: negatedValue,
           operandB: negatedValue,
+          expression: `${state.operandA} ${formatOperator(state.operator!)} ${negatedValue}`,
         };
       }
       return state;

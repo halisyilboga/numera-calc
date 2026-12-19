@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	chimw "github.com/go-chi/chi/v5/middleware"
+
 	"github.com/halisyilboga/numera-calc/pkg/middleware"
 )
 
@@ -70,8 +72,9 @@ func TestRequestID_PassesContext(t *testing.T) {
 	handlerCalled := false
 
 	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The middleware should have added the request ID to context
-		// We verify by checking the handler is called and response header is set
+		if id := chimw.GetReqID(r.Context()); id != w.Header().Get("X-Request-ID") {
+			t.Errorf("chi access log ID %q differs from response ID %q", id, w.Header().Get("X-Request-ID"))
+		}
 		handlerCalled = true
 		w.WriteHeader(http.StatusOK)
 	})
